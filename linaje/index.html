@@ -1800,9 +1800,10 @@ input{width:100%;min-height:48px;border-radius:12px;border:2px solid rgba(255,25
     <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"><circle cx="196" cy="244" r="5"/><circle cx="206" cy="228" r="3"/><circle cx="24" cy="262" r="4"/></g></svg>`;
   }
   /* ---------- salas en línea ---------- */
-  const MS = "linaje-salas", misSalas = () => { try { return JSON.parse(localStorage.getItem(MS)) || {}; } catch (e) { return {}; } };
+  // con ?j=2 o ?j=3 se abre otro jugador en el mismo aparato
+  const OTRO = (/[?&]j=([23])\b/.exec(location.search) || ["", ""])[1], MS = "linaje-salas" + OTRO, misSalas = () => { try { return JSON.parse(localStorage.getItem(MS)) || {}; } catch (e) { return {}; } };
   const anota = (c, d) => { const l = misSalas(); if (d) l[c] = Object.assign(l[c] || {}, d); else delete l[c]; try { localStorage.setItem(MS, JSON.stringify(l)); } catch (e) { /* sin memoria */ } };
-  let fic = null; const ficha0 = () => { if (fic) return fic; try { fic = localStorage.getItem("linaje-ficha"); if (!fic) localStorage.setItem("linaje-ficha", fic = RED.clave(12)); } catch (e) { fic = fic || RED.clave(12); } return fic; };
+  let fic = null; const ficha0 = () => { if (fic) return fic; try { fic = localStorage.getItem("linaje-ficha" + OTRO); if (!fic) localStorage.setItem("linaje-ficha" + OTRO, fic = RED.clave(12)); } catch (e) { fic = fic || RED.clave(12); } return fic; };
   const nomJ = () => (nom || "").trim() || "Los primeros", yoJ = () => ({ n: nomJ(), color: Math.max(0, HUES.findIndex(h => h[0] === hue)), ficha: ficha0() }), deHash = () => { const c = location.hash.slice(1).toUpperCase(); return /^[A-Z0-9]{6}$/.test(c) ? c : null; };
   let tAv = 0; function avisa(x) { const e = $("#aviso"); e.textContent = x; e.className = "si"; clearTimeout(tAv); tAv = setTimeout(() => { e.className = ""; }, 3600); }
   const falla = e => { console.warn(e); avisa(/^sala|fetch|network|load/i.test(e.message) ? "No hay conexión con la sala. Revisa tu internet." : e.name === "Error" ? e.message : "Algo falló. Recarga la página: la sala está guardada."); };
